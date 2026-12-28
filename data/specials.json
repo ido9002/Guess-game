@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28T16:50:00Z",
+  "source": "admin-specials",
+  "matches": [
+    {
+      "id": "sp_r1_sample1",
+      "league": "SPECIAL",
+      "round": 1,
+      "label": "משחק בונוס 1",
+      "homeTeam": "באיירן מינכן",
+      "awayTeam": "דורטמונד",
+      "kickoff": "2027-01-11T19:30:00Z",
+      "status": "SCHEDULED",
+      "scoreHome": null,
+      "scoreAway": null,
+      "manualLock": true
+    },
+    {
+      "id": "sp_r1_sample2",
+      "league": "SPECIAL",
+      "round": 1,
+      "label": "משחק בונוס 2",
+      "homeTeam": "אינטר",
+      "awayTeam": "מילאן",
+      "kickoff": "2027-01-12T19:45:00Z",
+      "status": "SCHEDULED",
+      "scoreHome": null,
+      "scoreAway": null,
+      "manualLock": true
+    }
+  ]
+}
