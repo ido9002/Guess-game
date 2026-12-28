@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none';">
+  <title>ליגת הניחושים</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">⚽</div>
+      <div>
+        <h1>ליגת הניחושים</h1>
+        <p class="subtitle">ספרדית • אנגלית • ליגת העל • משחקי ספיישל</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div id="userChip" class="user-chip hidden">
+        <span id="userChipName"></span>
+        <span id="userChipRole" class="role-badge"></span>
+        <button id="logoutBtn" type="button" class="btn btn-ghost btn-sm">התנתק</button>
+      </div>
+      <button id="openAuthBtn" type="button" class="btn btn-primary btn-sm">התחברות / הרשמה</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alertBanner" class="banner hidden" role="status" aria-live="polite"></div>
+
+    <section id="cryptoWarning" class="card warning-card hidden">
+      <h2>נדרש חיבור מאובטח (HTTPS)</h2>
+      <p>הדפדפן חוסם את Web Crypto API במצב זה. פתח את האתר דרך כתובת GitHub Pages המאובטחת (<code>https://...</code>) או דרך <code>http://localhost</code> כדי להשתמש בהצפנת הסיסמאות (PBKDF2-SHA256) ובכספת.</p>
+    </section>
+
+    <section id="setupCard" class="card auth-card hidden">
+      <h2>הקמה ראשונית — יצירת חשבון אדמין</h2>
+      <p class="muted">לא קיים עדיין אדמין בכספת הדפדפן. בחר שם משתמש וסיסמה חזקה (אין סיסמת ברירת מחדל בקוד). הסיסמה מגובבת מיידית באמצעות PBKDF2-SHA256 עם Salt אקראי.</p>
+      <form id="adminSetupForm" class="form-grid" autocomplete="off">
+        <label>
+          שם משתמש לאדמין
+          <input id="setupUsername" type="text" minlength="2" maxlength="24" required placeholder="למשל: admin">
+        </label>
+        <label>
+          סיסמה (מינימום 8 תווים)
+          <input id="setupPassword" type="password" minlength="8" maxlength="128" required>
+        </label>
+        <label>
+          אימות סיסמה
+          <input id="setupPasswordConfirm" type="password" minlength="8" maxlength="128" required>
+        </label>
+        <button type="submit" class="btn btn-primary">צור אדמין והתחבר</button>
+      </form>
+    </section>
+
+    <nav class="tabs" aria-label="ניווט ראשי">
+      <button type="button" class="tab-btn active" data-tab="matches">משחקים וניחושים</button>
+      <button type="button" class="tab-btn" data-tab="leaderboard">טבלת ניקוד</button>
+      <button id="adminTabBtn" type="button" class="tab-btn hidden" data-tab="admin">פאנל ניהול וכספת</button>
+    </nav>
+
+    <section class="stats-strip" aria-label="סטטיסטיקה מהירה">
+      <div class="stat-box">
+        <span class="stat-label">ניקוד נוכחי</span>
+        <strong id="statMyPoints">0</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">תוצאה מדויקת (3)</span>
+        <strong id="statMyExact">0</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">כיוון / מנצחת (1)</span>
+        <strong id="statMyOutcome">0</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">מצב כספת</span>
+        <strong id="statVaultStatus">טוען...</strong>
+      </div>
+    </section>
+
+    <section id="tab-matches" class="tab-panel">
+      <div class="card filters-bar">
+        <label>
+          מחזור
+          <select id="roundFilter"></select>
+        </label>
+        <label>
+          ליגה
+          <select id="leagueFilter">
+            <option value="ALL">הכל</option>
+            <option value="SPECIAL">משחקי ספיישל</option>
+            <option value="PD">ספרדית (La Liga)</option>
+            <option value="PL">אנגלית (Premier League)</option>
+            <option value="IL">ליגת העל</option>
+          </select>
+        </label>
+        <button id="refreshDataBtn" type="button" class="btn btn-secondary">רענן נתוני משחקים</button>
+      </div>
+
+      <div id="specialsSection" class="matches-section">
+        <div class="section-head">
+          <h2>משחקי ספיישל</h2>
+          <span class="pill pill-amber">בשליטת אדמין • 2 במחזור</span>
+        </div>
+        <div id="specialsList" class="match-grid"></div>
+      </div>
+
+      <div id="leaguesSection" class="matches-section">
+        <div class="section-head">
+          <h2>משחקי הליגות</h2>
+          <span id="lastSyncBadge" class="pill">סנכרון ידני</span>
+        </div>
+        <div id="leaguesList" class="match-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-leaderboard" class="tab-panel hidden">
+      <div class="card">
+        <div class="section-head">
+          <h2>טבלת דירוג מצטברת</h2>
+          <span class="pill pill-green">מדויק = 3 • כיוון = 1 • טעות = 0</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>שחקן</th>
+                <th>מדויק (3)</th>
+                <th>כיוון (1)</th>
+                <th>שגוי (0)</th>
+                <th>סה״כ נקודות</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-admin" class="tab-panel hidden">
+      <div class="admin-grid">
+        <div class="card">
+          <h2>הוספת / עריכת משחק ליגה</h2>
+          <form id="leagueMatchForm" class="form-grid" autocomplete="off">
+            <input id="lmId" type="hidden">
+            <label>
+              ליגה
+              <select id="lmLeague" required>
+                <option value="PD">ספרדית (PD)</option>
+                <option value="PL">אנגלית (PL)</option>
+                <option value="IL">ליגת העל (IL)</option>
+              </select>
+            </label>
+            <label>
+              מחזור
+              <input id="lmRound" type="number" min="1" max="99" value="1" required>
+            </label>
+            <label>
+              קבוצת בית
+              <input id="lmHome" type="text" maxlength="40" required placeholder="למשל: ברצלונה">
+            </label>
+            <label>
+              קבוצת חוץ
+              <input id="lmAway" type="text" maxlength="40" required placeholder="למשל: ריאל מדריד">
+            </label>
+            <label>
+              מועד פתיחה (שעון מקומי)
+              <input id="lmKickoff" type="datetime-local" required>
+            </label>
+            <label>
+              סטטוס
+              <select id="lmStatus">
+                <option value="SCHEDULED">פתוח לניחוש</option>
+                <option value="LOCKED">נעול</option>
+                <option value="FINISHED">הסתיים</option>
+              </select>
+            </label>
+            <label>
+              תוצאת בית (אופציונלי)
+              <input id="lmScoreHome" type="number" min="0" max="99" placeholder="—">
+            </label>
+            <label>
+              תוצאת חוץ (אופציונלי)
+              <input id="lmScoreAway" type="number" min="0" max="99" placeholder="—">
+            </label>
+            <div class="btn-row full-span">
+              <button type="submit" class="btn btn-primary">שמור משחק ליגה</button>
+              <button id="lmResetBtn" type="button" class="btn btn-ghost">נקה טופס</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>ניהול משחקי ספיישל (2 בכל מחזור)</h2>
+          <form id="specialMatchForm" class="form-grid" autocomplete="off">
+            <input id="smId" type="hidden">
+            <label>
+              מחזור
+              <input id="smRound" type="number" min="1" max="99" value="1" required>
+            </label>
+            <label>
+              תווית / סיבת ספיישל
+              <input id="smLabel" type="text" maxlength="40" placeholder="למשל: משחק בונוס / קלאסיקו">
+            </label>
+            <label>
+              קבוצת בית
+              <input id="smHome" type="text" maxlength="40" required>
+            </label>
+            <label>
+              קבוצת חוץ
+              <input id="smAway" type="text" maxlength="40" required>
+            </label>
+            <label>
+              מועד פתיחה (שעון מקומי)
+              <input id="smKickoff" type="datetime-local" required>
+            </label>
+            <label>
+              סטטוס
+              <select id="smStatus">
+                <option value="SCHEDULED">פתוח לניחוש</option>
+                <option value="LOCKED">נעול</option>
+                <option value="FINISHED">הסתיים</option>
+              </select>
+            </label>
+            <label>
+              תוצאת בית (אופציונלי)
+              <input id="smScoreHome" type="number" min="0" max="99" placeholder="—">
+            </label>
+            <label>
+              תוצאת חוץ (אופציונלי)
+              <input id="smScoreAway" type="number" min="0" max="99" placeholder="—">
+            </label>
+            <div class="btn-row full-span">
+              <button type="submit" class="btn btn-amber">שמור משחק ספיישל</button>
+              <button id="smResetBtn" type="button" class="btn btn-ghost">נקה טופס</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>ייצוא ל-GitHub (עדכון ידני לכל המכשירים)</h2>
+          <p class="muted">העתק או הורד את קבצי ה-JSON המעודכנים והדבק אותם ב-GitHub תחת תיקיית <code>data/</code>. עדכון <code>auto_matches.json</code> לא נוגע ב-<code>specials.json</code> או בניחושים.</p>
+          <div class="btn-stack">
+            <button id="copyAutoJsonBtn" type="button" class="btn btn-secondary">העתק auto_matches.json</button>
+            <button id="dlAutoJsonBtn" type="button" class="btn btn-ghost">הורד data/auto_matches.json</button>
+            <button id="copySpecialsJsonBtn" type="button" class="btn btn-amber">העתק specials.json</button>
+            <button id="dlSpecialsJsonBtn" type="button" class="btn btn-ghost">הורד data/specials.json</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>כספת עמידה וגיבוי מלא (Vault v3.0.0)</h2>
+          <div id="vaultDetails" class="vault-details"></div>
+          <div class="btn-stack">
+            <button id="exportVaultBtn" type="button" class="btn btn-primary">הורד גיבוי כספת מלא (.json)</button>
+            <label class="btn btn-secondary file-btn">
+              שחזר מגיבוי (.json)
+              <input id="importVaultInput" type="file" accept="application/json,.json" hidden>
+            </label>
+            <button id="syncMirrorBtn" type="button" class="btn btn-ghost">שחזר ממראת IndexedDB</button>
+          </div>
+        </div>
+
+        <div class="card full-span">
+          <h2>משתמשים רשומים</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>שם משתמש</th>
+                  <th>תפקיד</th>
+                  <th>ניחושים שמורים</th>
+                  <th>איפוס סיסמה זמנית</th>
+                </tr>
+              </thead>
+              <tbody id="usersAdminBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-backdrop" id="authModalBackdrop"></div>
+    <div class="modal-content card">
+      <div class="section-head">
+        <h2 id="authModalTitle">התחברות / הרשמה</h2>
+        <button id="closeAuthBtn" type="button" class="btn btn-ghost btn-sm" aria-label="סגור">✕</button>
+      </div>
+      <div class="tabs compact-tabs">
+        <button id="authTabLogin" type="button" class="tab-btn active">התחברות</button>
+        <button id="authTabRegister" type="button" class="tab-btn">הרשמת שחקן</button>
+      </div>
+
+      <form id="loginForm" class="form-grid single-col" autocomplete="off">
+        <label>
+          שם משתמש
+          <input id="loginUsername" type="text" maxlength="24" required>
+        </label>
+        <label>
+          סיסמה
+          <input id="loginPassword" type="password" maxlength="128" required>
+        </label>
+        <button type="submit" class="btn btn-primary">התחבר</button>
+      </form>
+
+      <form id="registerForm" class="form-grid single-col hidden" autocomplete="off">
+        <label>
+          בחר שם משתמש (2–24 תווים)
+          <input id="regUsername" type="text" minlength="2" maxlength="24" required>
+        </label>
+        <label>
+          סיסמה (מינימום 8 תווים)
+          <input id="regPassword" type="password" minlength="8" maxlength="128" required>
+        </label>
+        <label>
+          אימות סיסמה
+          <input id="regPasswordConfirm" type="password" minlength="8" maxlength="128" required>
+        </label>
+        <button type="submit" class="btn btn-primary">הירשם והתחבר</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="predsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="predsModalTitle">
+    <div class="modal-backdrop" id="predsModalBackdrop"></div>
+    <div class="modal-content card">
+      <div class="section-head">
+        <h2 id="predsModalTitle">ניחושי השחקנים</h2>
+        <button id="closePredsBtn" type="button" class="btn btn-ghost btn-sm" aria-label="סגור">✕</button>
+      </div>
+      <div id="predsModalBody" class="preds-list"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>ליגת הניחושים • גרסה v3.0.0 • ללא תלויות חיצוניות • CSP + PBKDF2-SHA256 + IndexedDB Shadow Mirror</span>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
