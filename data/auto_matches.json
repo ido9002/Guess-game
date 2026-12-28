@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28T16:50:00Z",
+  "source": "manual",
+  "matches": [
+    {
+      "id": "pd_r1_sample1",
+      "league": "PD",
+      "round": 1,
+      "homeTeam": "ברצלונה",
+      "awayTeam": "ריאל מדריד",
+      "kickoff": "2027-01-10T20:00:00Z",
+      "status": "SCHEDULED",
+      "scoreHome": null,
+      "scoreAway": null,
+      "manualLock": false
+    },
+    {
+      "id": "pl_r1_sample1",
+      "league": "PL",
+      "round": 1,
+      "homeTeam": "ארסנל",
+      "awayTeam": "ליברפול",
+      "kickoff": "2027-01-11T16:30:00Z",
+      "status": "SCHEDULED",
+      "scoreHome": null,
+      "scoreAway": null,
+      "manualLock": false
+    },
+    {
+      "id": "il_r1_sample1",
+      "league": "IL",
+      "round": 1,
+      "homeTeam": "מכבי תל אביב",
+      "awayTeam": "מכבי חיפה",
+      "kickoff": "2027-01-12T18:30:00Z",
+      "status": "SCHEDULED",
+      "scoreHome": null,
+      "scoreAway": null,
+      "manualLock": false
+    }
+  ]
+}
