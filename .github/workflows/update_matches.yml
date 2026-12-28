@@ -1,0 +1,45 @@
+name: Update League Matches
+
+on:
+  workflow_dispatch:
+  # להפעלת עדכון אוטומטי בעתיד, הסר את ה-# משתי השורות הבאות והגדר Secret בשם FOOTBALL_API_KEY:
+  # schedule:
+  #   - cron: "0 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-league-matches
+  cancel-in-progress: false
+
+jobs:
+  fetch-matches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch and sanitize league matches
+        env:
+          FOOTBALL_API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
+          FOOTBALL_API_BASE_URL: ${{ vars.FOOTBALL_API_BASE_URL }}
+          COMPETITION_CODES: ${{ vars.COMPETITION_CODES || 'PD,PL' }}
+        run: python scripts/fetch_matches.py
+
+      - name: Commit updated auto_matches.json if changed
+        run: |
+          if git diff --quiet data/auto_matches.json; then
+            echo "No changes to data/auto_matches.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/auto_matches.json
+          git commit -m "chore: update league matches [skip ci]"
+          git push
