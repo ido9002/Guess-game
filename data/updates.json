@@ -1,0 +1,61 @@
+{
+  "round": "מחזור 1",
+  "updated_at": "2027-01-01 14:00",
+  "matches": [
+    {
+      "id": "la_1",
+      "league": "ליגה ספרדית",
+      "home": "ברצלונה",
+      "away": "ריאל מדריד",
+      "kickoff": "2027-01-03 22:00",
+      "status": "scheduled",
+      "score_home": null,
+      "score_away": null,
+      "is_special": false
+    },
+    {
+      "id": "en_1",
+      "league": "ליגה אנגלית",
+      "home": "ארסנל",
+      "away": "ליברפול",
+      "kickoff": "2027-01-04 18:30",
+      "status": "scheduled",
+      "score_home": null,
+      "score_away": null,
+      "is_special": false
+    },
+    {
+      "id": "il_1",
+      "league": "ליגת העל",
+      "home": "מכבי תל אביב",
+      "away": "מכבי חיפה",
+      "kickoff": "2027-01-04 20:30",
+      "status": "scheduled",
+      "score_home": null,
+      "score_away": null,
+      "is_special": false
+    },
+    {
+      "id": "sp_1",
+      "league": "משחק מיוחד",
+      "home": "באיירן מינכן",
+      "away": "פ.ס.ז'",
+      "kickoff": "2027-01-05 22:00",
+      "status": "scheduled",
+      "score_home": null,
+      "score_away": null,
+      "is_special": true
+    },
+    {
+      "id": "sp_2",
+      "league": "משחק מיוחד",
+      "home": "אינטר",
+      "away": "מילאן",
+      "kickoff": "2027-01-06 21:45",
+      "status": "scheduled",
+      "score_home": null,
+      "score_away": null,
+      "is_special": true
+    }
+  ]
+}
